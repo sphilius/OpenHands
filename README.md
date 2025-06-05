@@ -68,7 +68,7 @@ You'll find OpenHands running at [http://localhost:3000](http://localhost:3000)!
 
 When you open the application, you'll be asked to choose an LLM provider and add an API key.
 [Anthropic's Claude Sonnet 4](https://www.anthropic.com/api) (`anthropic/claude-sonnet-4-20250514`)
-works best, but you have [many options](https://docs.all-hands.dev/usage/llms).
+works best, but you have [many options](https://docs.all-hands.dev/usage/llms). For detailed guidance on setting up OpenRouter, see the [OpenRouter Configuration Guide](https://docs.all-hands.dev/usage/llms/openrouter).
 
 ## 💡 Other ways to run OpenHands
 

@@ -1,14 +1,129 @@
 ---
-title: OpenRouter
-description: OpenHands uses LiteLLM to make calls to chat models on OpenRouter. You can find their documentation on using OpenRouter as a provider [here](https://docs.litellm.ai/docs/providers/openrouter).
+title: Using OpenRouter with OpenHands
+description: This guide explains how to configure OpenHands to use LLMs via OpenRouter, manage API keys, and troubleshoot common issues.
 ---
 
-## Configuration
+OpenHands leverages LiteLLM to connect to a wide variety of language models, including those available through OpenRouter. OpenRouter provides access to numerous models from different providers through a single API. You can find general LiteLLM documentation for OpenRouter [here](https://docs.litellm.ai/docs/providers/openrouter).
 
-When running OpenHands, you'll need to set the following in the OpenHands UI through the Settings under the `LLM` tab:
-* `LLM Provider` to `OpenRouter`
-* `LLM Model` to the model you will be using.
-[Visit here to see a full list of OpenRouter models](https://openrouter.ai/models).
-If the model is not in the list, enable `Advanced` options, and enter it in 
-`Custom Model` (e.g. openrouter/&lt;model-name&gt; like `openrouter/anthropic/claude-3.5-sonnet`).
-* `API Key` to your OpenRouter API key.
+## 1. Getting an OpenRouter API Key
+
+To use OpenRouter models with OpenHands, you'll first need an OpenRouter API key.
+
+1.  **Create an Account:** Go to [OpenRouter.ai](https://openrouter.ai/) and sign up for an account.
+2.  **Fund Your Account:** OpenRouter uses a credit system. You'll need to add credits to your account to use the API.
+3.  **Generate an API Key:**
+    *   Navigate to your account settings (usually by clicking your account icon in the top right).
+    *   Find the "Keys" or "API Keys" section.
+    *   Create a new key. Give it a descriptive name (e.g., "OpenHands-Key").
+    *   Copy the generated API key immediately and store it securely. You might not be able to see it again.
+
+## 2. Securely Managing Your API Key
+
+Your OpenRouter API key provides direct access to your account and funded credits. It's crucial to keep it secure:
+
+*   **Do Not Share Directly:** Avoid sharing your API key in public forums, client-side code, or version control systems.
+*   **Environment Variables:** The recommended way to use API keys is through environment variables. OpenHands can be configured to pick up the key from an environment variable (more on this in the configuration sections).
+*   **Secrets Management Tools:** For more advanced use cases, consider using secrets management tools like HashiCorp Vault or cloud provider services (e.g., AWS Secrets Manager, Google Secret Manager).
+*   **Regular Audits:** Periodically review your OpenRouter account for any unauthorized usage.
+*   **Key Rotation:** Consider regenerating your API keys periodically or if you suspect a compromise.
+
+## 3. Configuration Methods
+
+You can configure OpenHands to use OpenRouter through the Web UI or via a configuration file for headless/CLI operation.
+
+### 3.1. Web UI Configuration
+
+1.  **Access Settings:** Open the OpenHands Web UI. Navigate to the "Settings" page (usually accessible via a gear icon or a "Settings" link in the sidebar/menu).
+2.  **LLM Tab:** Within Settings, select the "LLM" tab.
+3.  **Configure Fields:**
+    *   **LLM Provider:** Select `OpenRouter` from the dropdown list.
+    *   **LLM Model:**
+        *   Choose a model from the predefined list if available.
+        *   [Visit OpenRouter's model page](https://openrouter.ai/models) for a comprehensive list of available models and their identifiers.
+        *   If your desired model is not in the dropdown, enable "Advanced" options.
+        *   In the `Custom Model` field, enter the full model identifier, typically prefixed with `openrouter/` (e.g., `openrouter/anthropic/claude-3.5-sonnet`, `openrouter/google/gemini-pro-1.5`, `openrouter/mistralai/mistral-7b-instruct`).
+    *   **API Key:** Paste your OpenRouter API key into this field.
+    *   **Base URL (Optional):** For OpenRouter, LiteLLM typically handles the base URL automatically when `OpenRouter` is selected as the provider. You generally do not need to set a custom `Base URL` unless you have specific proxy or network requirements. If needed, the OpenRouter API base URL is `https://openrouter.ai/api/v1`.
+
+### 3.2. Headless/CLI Configuration (`config.toml`)
+
+For headless operation or when running OpenHands via the command line, you can configure it using a `config.toml` file. This file is usually located in the root of your OpenHands project or in a configuration directory.
+
+Create or modify your `config.toml` file with the following settings under the appropriate section (e.g., `[llm]` or `[core.llm]` - refer to your OpenHands version's specific configuration structure if unsure):
+
+```toml
+[llm]
+# Provider: "openai", "azure", "ollama", "litellm", "anthropic", "bedrock", "google", "mistral", "cohere", "openrouter"
+provider = "openrouter"
+
+# API key for the LLM provider
+# You can also set this via the OPENROUTER_API_KEY environment variable
+api_key = "YOUR_OPENROUTER_API_KEY" # Replace with your actual key or use environment variable
+
+# Model name
+# Examples: "openrouter/anthropic/claude-3-opus", "openrouter/google/gemini-flash-1.5", "openrouter/mistralai/mixtral-8x7b"
+# Ensure the model is available on OpenRouter and your account has access.
+model = "openrouter/anthropic/claude-3.5-sonnet"
+
+# API base URL (optional for OpenRouter, LiteLLM usually handles this)
+# base_url = "https://openrouter.ai/api/v1"
+
+# Other LiteLLM parameters can often be passed here if needed,
+# for example, temperature, max_tokens, etc.
+# See LiteLLM documentation for more details.
+# temperature = 0.7
+# max_tokens = 1000
+```
+
+**Important Notes for `config.toml`:**
+
+*   **`api_key`:**
+    *   It's highly recommended to set your API key via an environment variable `OPENROUTER_API_KEY` instead of hardcoding it in the `config.toml` file.
+    *   If `OPENROUTER_API_KEY` is set, OpenHands/LiteLLM will typically use it, and you might be able to omit `api_key` from the `config.toml` or leave it blank.
+*   **`model`:** Always use the full model string required by OpenRouter, often in the format `openrouter/PROVIDER/MODEL_NAME`.
+*   **`base_url`:** As mentioned, LiteLLM's integration with OpenRouter usually means you don't need to set `base_url`. If you encounter connection issues, you can try explicitly setting it to `https://openrouter.ai/api/v1`.
+
+## 4. Tips for Daily Work
+
+*   **Project Organization:**
+    *   Use separate API keys for different projects if you need to track costs or usage granularly. OpenRouter allows generating multiple keys.
+    *   Maintain clear configuration files or environment variable setups for each project instance.
+*   **Recommended OpenRouter Models for Coding Tasks:** OpenRouter gives you access to powerful models. For coding, consider:
+    *   **Top-tier models:** `openrouter/anthropic/claude-3-opus`, `openrouter/openai/gpt-4-turbo`, `openrouter/anthropic/claude-3.5-sonnet` (often a good balance of performance and cost).
+    *   **Stronger models:** `openrouter/google/gemini-1.5-pro`
+    *   **Cost-effective / Faster models:** `openrouter/mistralai/mistral-large`, `openrouter/mistralai/codestral` (if available and suited), `openrouter/anthropic/claude-3-haiku`.
+    *   Always check the [OpenRouter models page](https://openrouter.ai/models) for the latest availability, pricing, and capabilities.
+*   **Cost Management:**
+    *   **Monitor Usage:** Regularly check your OpenRouter dashboard to monitor your credit usage.
+    *   **Set Limits (if available):** OpenRouter might offer features to set spending limits or alerts.
+    *   **Choose Models Wisely:** More powerful models are generally more expensive. Select the most cost-effective model that meets the needs of your task. For simpler tasks, a less expensive model might suffice.
+    *   **Caching:** Implement caching strategies within OpenHands or your workflows if you frequently make identical or similar LLM calls. LiteLLM offers caching capabilities.
+
+## 5. Troubleshooting Common Issues
+
+*   **API Key Errors:**
+    *   **Invalid Key:** "AuthenticationError", "Invalid API Key", or similar.
+        *   **Solution:** Double-check that your API key is copied correctly. Ensure there are no extra spaces or characters. Regenerate the key in OpenRouter if unsure.
+        *   **Solution:** Verify the key is correctly placed in the Web UI, `config.toml`, or the `OPENROUTER_API_KEY` environment variable.
+    *   **Insufficient Credits:** "RateLimitError" (sometimes disguised), "You exceeded your current quota, please check your plan and billing details."
+        *   **Solution:** Add credits to your OpenRouter account.
+*   **Model Not Found Errors:**
+    *   **Incorrect Model Name:** "NotFoundError", "Model not found", or similar.
+        *   **Solution:** Ensure the model name is exactly as specified on OpenRouter (e.g., `openrouter/anthropic/claude-3.5-sonnet`). Check for typos or incorrect provider prefixes.
+        *   **Solution:** Verify that the model is still available on OpenRouter and that your account has access to it (some models might be restricted or deprecated).
+*   **LiteLLM Issues:**
+    *   **Connection Errors:** "APIConnectionError", "Timeout".
+        *   **Solution:** Check your internet connection. Ensure OpenRouter's API (`https://openrouter.ai/api/v1`) is accessible from your environment. If using a proxy, ensure it's configured correctly.
+        *   **Solution (Explicit Base URL):** Try setting the `base_url = "https://openrouter.ai/api/v1"` in your `config.toml` or the equivalent setting in the UI if you suspect LiteLLM isn't resolving it correctly.
+    *   **LiteLLM Version:** Outdated LiteLLM versions might have issues with newer models or API changes.
+        *   **Solution:** Ensure OpenHands is using an up-to-date version of LiteLLM. You might need to update OpenHands or the LiteLLM dependency itself if you manage it separately.
+*   **Rate Limiting:**
+    *   **"RateLimitError", "Too Many Requests"**:
+        *   **Solution:** OpenRouter models have rate limits. Check the specific model's rate limits on OpenRouter. You may need to slow down your request rate or request a limit increase from OpenRouter if applicable.
+*   **OpenHands Specific Issues:**
+    *   **Configuration Not Loaded:** If changes in `config.toml` don't seem to apply.
+        *   **Solution:** Ensure OpenHands is loading the correct `config.toml` file. Check its documentation for configuration file paths. Restart OpenHands after changes.
+        *   **Solution:** Double-check the TOML syntax in your configuration file.
+
+For further assistance, consult the OpenHands documentation, LiteLLM documentation, or OpenRouter's support channels.
+---
